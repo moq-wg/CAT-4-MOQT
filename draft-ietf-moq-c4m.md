@@ -53,7 +53,7 @@ author:
 
 normative:
 
-  Composite: I-D.draft-lemmons-cose-composite-claims-03
+  Composite: I-D.draft-lemmons-cose-composite-claims-04
   MoQTransport: I-D.draft-ietf-moq-transport-22
   EDN: I-D.draft-ietf-cbor-edn-literals
   BASE64: RFC4648
