@@ -169,7 +169,7 @@ moqt-label = TBD_MOQT
 moqt-value = { moqt-scopes-key => moqt-scopes, * int => any }
 moqt-scopes-key = 0
 moqt-scopes = [ + moqt-scope ]
-moqt-scope = [ moqt-actions, ? [ + moqt-ns-match ], ? moqt-track-match ]
+moqt-scope = [ moqt-actions, ? [ * moqt-ns-match ], ? moqt-track-match ]
 moqt-actions = [ + moqt-action ]
 moqt-action = int
 moqt-ns-match = bin-match / nil
@@ -224,11 +224,33 @@ scope array is two, then no track name match is performed at all and the scope o
 the token includes all track names. If the length is one, the scope includes all
 namespaces as well as no matching is performed. The list of actions is mandatory.
 
+Which matches apply depends on what the action targets:
+
+* SETUP targets the session. It is authorized if it is listed; the namespace
+  matches and the track name match do not apply.
+* PUBLISH_NAMESPACE, SUBSCRIBE_NAMESPACE and SUBSCRIBE_TRACKS target a Track
+  Namespace (for SUBSCRIBE_NAMESPACE and SUBSCRIBE_TRACKS, the Track Namespace
+  Prefix). The namespace matches apply to it; the track name match does not.
+* All other actions target a track. Both the namespace matches and the track
+  name match apply.
+
+These are the same targets that determine which fields the "actx" claim of a
+DPoP proof carries. A scope can therefore list namespace and track actions
+together: in the examples below, PUBLISH_NAMESPACE and SUBSCRIBE_NAMESPACE are
+authorized for the matching namespaces, and PUBLISH and FETCH for the matching
+tracks within them.
+
 A nil match object is special: it only matches the end of the list of namespaces. This
 allows the scope to be limited to a precise namespace length. If the list of namespace
 match objects does not end with a nil match object, then the scope includes all longer
 namespaces that start with fields that match. Note that nil MUST only appear as the
 last element in the namespace match array; placing nil elsewhere is invalid.
+
+An empty namespace match array matches every Track Namespace, including one with no
+fields (a Track Namespace has between 0 and 32 fields; see Section 2.4.1 of
+{{MoQTransport}}). It is how a scope applies a track name match in any namespace,
+such as `[[/SUBSCRIBE/ 4], [], 'public']`. By contrast, a namespace match array
+holding only nil matches only the Track Namespace with no fields.
 
 No normalization is applied to the values against which to match; it is performed bytewise.
 
@@ -766,6 +788,18 @@ accepted it. In deployments with multiple relays, such as a CDN or
 relay cluster, the same token can be replayed against another relay
 unless the relays share this state. Such deployments SHOULD share
 "cti" bindings among relays that accept the same tokens, or use DPoP.
+
+## Namespace Actions
+
+Authorizing a namespace action checks only the Track Namespace or Track
+Namespace Prefix in the request, not what the action goes on to deliver.
+Under the scope `[[/SUBSCRIBE_TRACKS/ 9], ['live'], 'public']`, for example,
+SUBSCRIBE_TRACKS with the prefix `['live']` is authorized, and would deliver
+every track under `live`, not only `public`. Likewise, a SUBSCRIBE_NAMESPACE
+authorized by namespace matches that do not end with nil covers longer
+namespaces too. A relay therefore needs to check each namespace or track it
+delivers in response to a namespace action against the scopes that list that
+action, and not deliver one that none of them matches.
 
 
 # IANA Considerations
