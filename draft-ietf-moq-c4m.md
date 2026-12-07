@@ -169,7 +169,7 @@ moqt-label = TBD_MOQT
 moqt-value = { moqt-scopes-key => moqt-scopes, * int => any }
 moqt-scopes-key = 0
 moqt-scopes = [ + moqt-scope ]
-moqt-scope = [ moqt-actions, ? [ + moqt-ns-match ], ? moqt-track-match ]
+moqt-scope = [ moqt-actions, ? [ * moqt-ns-match ], ? moqt-track-match ]
 moqt-actions = [ + moqt-action ]
 moqt-action = int
 moqt-ns-match = bin-match / nil
@@ -245,6 +245,12 @@ allows the scope to be limited to a precise namespace length. If the list of nam
 match objects does not end with a nil match object, then the scope includes all longer
 namespaces that start with fields that match. Note that nil MUST only appear as the
 last element in the namespace match array; placing nil elsewhere is invalid.
+
+An empty namespace match array matches every Track Namespace, including one with no
+fields (a Track Namespace has between 0 and 32 fields; see Section 2.4.1 of
+{{MoQTransport}}). It is how a scope applies a track name match in any namespace,
+such as `[[/SUBSCRIBE/ 4], [], 'public']`. By contrast, a namespace match array
+holding only nil matches only the Track Namespace with no fields.
 
 No normalization is applied to the values against which to match; it is performed bytewise.
 
