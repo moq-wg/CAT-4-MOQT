@@ -67,6 +67,7 @@ normative:
   COSE-ALG: RFC9053
   CWT: RFC8392
   CWT-CNF: RFC8747
+  RFC9964:
 informative:
 
 
@@ -766,6 +767,11 @@ accepted it. In deployments with multiple relays, such as a CDN or
 relay cluster, the same token can be replayed against another relay
 unless the relays share this state. Such deployments SHOULD share
 "cti" bindings among relays that accept the same tokens, or use DPoP.
+
+## Post-Quantum Signatures for CAT and DPoP
+
+A signer that uses ML-DSA to sign a CAT or a DPoP proof SHOULD use ML-DSA-65.
+{{RFC9964}} specifies how to use ML-DSA with JOSE and COSE.
 
 
 # IANA Considerations
